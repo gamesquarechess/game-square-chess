@@ -1,34 +1,46 @@
 import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 
 const mentors = [
   {
     id: 1,
     name: "Manoaj K",
     image: "/images/manoj-k-poster.png",
-    alt: "Manoaj K - Chess Coach and Tournament Organizer",
+    alt: "Manoaj K - Chess Coach",
   },
-
-  // Add more coach posters here later
+  {
+    id: 2,
+    name: "Felix A",
+    image: "/images/felix-poster.png",
+    alt: "Felix A - Chess Coach Assistant",
+  },
+  {
+    id: 3,
+    name: "Akshay Vino V",
+    image: "/images/akshay-poster.png",
+    alt: "Akshay Vino V - Chess Coach Assistant",
+  },
 ];
 
 const MentorshipSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [selectedMentor, setSelectedMentor] = useState(null);
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev === 0 ? mentors.length - 1 : prev - 1));
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev === mentors.length - 1 ? 0 : prev + 1));
-  };
-
-  // Close popup using Escape key
+  // Automatic sliding every 3 seconds
   useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsPopupOpen(false);
+    if (selectedMentor) return;
+
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % mentors.length);
+    }, 7000);
+
+    return () => clearInterval(interval);
+  }, [selectedMentor]);
+
+  // Keyboard Escape
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setSelectedMentor(null);
       }
     };
 
@@ -39,126 +51,128 @@ const MentorshipSlider = () => {
     };
   }, []);
 
+  // Prevent background scrolling in full view
+  useEffect(() => {
+    document.body.style.overflow = selectedMentor ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedMentor]);
+
+  // Three posters in a continuous circular sequence
+  const visibleMentors = [0, 1, 2].map(
+    (offset) => mentors[(currentSlide + offset) % mentors.length],
+  );
+
   return (
-    <section className="w-full py-12 px-4 bg-slate-950">
-      <div className="max-w-5xl mx-auto">
+    <section className="relative overflow-hidden bg-slate-950 py-16 px-3 sm:px-6">
+      {/* Premium Background Glow */}
+      <div
+        className="absolute w-80 h-80 rounded-full
+        bg-amber-500/10 blur-[120px]
+        top-10 left-1/2 -translate-x-1/2 pointer-events-none"
+      />
+
+      <div className="relative max-w-5xl mx-auto">
         {/* Heading */}
-        <div className="text-center mb-8">
-          <p className="text-amber-400 uppercase tracking-[0.3em] text-xs md:text-sm font-bold mb-3">
+        <div className="text-center mb-10">
+          <p
+            className="text-amber-400 text-xs sm:text-sm
+            font-bold tracking-[0.35em] uppercase mb-3"
+          >
             Meet Our Team
           </p>
 
-          <h2 className="text-3xl md:text-5xl font-black text-white mb-3">
+          <h2
+            className="text-3xl sm:text-4xl md:text-5xl
+            font-black text-white"
+          >
             Our <span className="text-amber-400">Chess Coaches</span>
           </h2>
 
-          <p className="text-slate-400 text-sm md:text-base max-w-xl mx-auto">
-            Meet the mentors behind Game Square Chess and explore their
-            achievements and contributions.
-          </p>
+          <div
+            className="w-16 h-[3px] bg-amber-400
+            rounded-full mx-auto mt-5"
+          />
         </div>
 
-        {/* Compact Poster Box */}
-        <div className="relative flex items-center justify-center">
-          {mentors.length > 1 && (
+        {/* Premium Three Poster Slider */}
+        <div
+          className="grid grid-cols-3 items-center
+          gap-2 sm:gap-6 md:gap-9"
+        >
+          {visibleMentors.map((mentor, index) => (
             <button
-              onClick={prevSlide}
-              aria-label="Previous coach"
-              className="absolute left-0 md:left-2 z-10
-              w-10 h-10 md:w-12 md:h-12 rounded-full
-              bg-slate-900 border border-amber-400/50
-              text-amber-400 flex items-center justify-center
-              hover:bg-amber-400 hover:text-slate-950
-              transition-all shadow-lg"
+              key={mentor.id}
+              type="button"
+              onClick={() => setSelectedMentor(mentor)}
+              aria-label={`View ${mentor.name} poster`}
+              className={`
+                relative overflow-hidden rounded-lg sm:rounded-2xl
+                p-[2px] sm:p-1
+                bg-gradient-to-br from-amber-300
+                via-yellow-600 to-amber-900
+                shadow-xl
+                transition-all duration-700 ease-in-out
+                ${
+                  index === 1
+                    ? "scale-100 opacity-100 shadow-amber-400/20"
+                    : "scale-[0.88] opacity-70"
+                }
+              `}
             >
-              <ChevronLeft size={24} />
-            </button>
-          )}
-
-          {/* Clickable Poster */}
-          <button
-            type="button"
-            onClick={() => setIsPopupOpen(true)}
-            aria-label={`View full poster of ${mentors[currentSlide].name}`}
-            className="group relative w-full max-w-[280px] sm:max-w-[320px]
-            h-[340px] sm:h-[380px] p-2 rounded-2xl
-            bg-gradient-to-br from-amber-300 via-yellow-600 to-amber-800
-            shadow-[0_15px_45px_rgba(0,0,0,0.45)]
-            hover:scale-[1.02] transition-all duration-300"
-          >
-            <div className="relative w-full h-full rounded-xl overflow-hidden bg-slate-900">
-              <img
-                key={mentors[currentSlide].id}
-                src={mentors[currentSlide].image}
-                alt={mentors[currentSlide].alt}
-                className="w-full h-full object-contain"
-              />
-
               <div
-                className="absolute inset-x-0 bottom-0 py-4
-              bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent
-              flex items-center justify-center gap-2
-              text-white text-sm font-bold"
-              ></div>
-            </div>
-          </button>
-
-          {mentors.length > 1 && (
-            <button
-              onClick={nextSlide}
-              aria-label="Next coach"
-              className="absolute right-0 md:right-2 z-10
-              w-10 h-10 md:w-12 md:h-12 rounded-full
-              bg-slate-900 border border-amber-400/50
-              text-amber-400 flex items-center justify-center
-              hover:bg-amber-400 hover:text-slate-950
-              transition-all shadow-lg"
-            >
-              <ChevronRight size={24} />
+                className="aspect-[3/4] overflow-hidden
+                rounded-md sm:rounded-xl bg-slate-900"
+              >
+                <img
+                  src={mentor.image}
+                  alt={mentor.alt}
+                  loading="lazy"
+                  className="w-full h-full object-contain
+                    transition-transform duration-700
+                    hover:scale-105"
+                />
+              </div>
             </button>
-          )}
+          ))}
         </div>
 
-        {/* Slider Dots */}
-        {mentors.length > 1 && (
-          <div className="flex justify-center gap-3 mt-6">
-            {mentors.map((mentor, index) => (
-              <button
-                key={mentor.id}
-                onClick={() => setCurrentSlide(index)}
-                aria-label={`Go to ${mentor.name}`}
-                className={`h-2.5 rounded-full transition-all ${
-                  currentSlide === index
-                    ? "w-8 bg-amber-400"
-                    : "w-2.5 bg-slate-600 hover:bg-amber-300"
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        {/* Minimal Slider Indicators */}
+        <div
+          className="flex justify-center items-center
+          gap-2 mt-8"
+        >
+          {mentors.map((mentor, index) => (
+            <span
+              key={mentor.id}
+              className={`rounded-full transition-all duration-500 ${
+                currentSlide === index
+                  ? "w-7 h-1.5 bg-amber-400"
+                  : "w-1.5 h-1.5 bg-slate-600"
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
-      {/* FULL POSTER POPUP */}
-      {isPopupOpen && (
+      {/* Full Poster View - No Close Button */}
+      {selectedMentor && (
         <div
-          className="fixed inset-0 z-[9999] bg-black/90
-          backdrop-blur-sm flex items-center justify-center
-          p-3 sm:p-6"
-          onClick={() => setIsPopupOpen(false)}
+          className="fixed inset-0 z-[9999]
+            bg-black/95 backdrop-blur-md
+            flex items-center justify-center p-3"
+          onClick={() => setSelectedMentor(null)}
         >
-          {/* Full Poster - Clicking poster will NOT close popup */}
-          <div
-            className="w-full max-w-2xl max-h-[92vh]
-            flex items-center justify-center"
+          <img
+            src={selectedMentor.image}
+            alt={selectedMentor.alt}
             onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={mentors[currentSlide].image}
-              alt={mentors[currentSlide].alt}
-              className="max-w-full max-h-[88vh] w-auto h-auto
-              object-contain rounded-xl shadow-2xl"
-            />
-          </div>
+            className="max-w-full max-h-[92vh]
+              w-auto h-auto object-contain
+              rounded-lg shadow-2xl"
+          />
         </div>
       )}
     </section>
