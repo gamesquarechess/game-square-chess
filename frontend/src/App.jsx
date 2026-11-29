@@ -2038,7 +2038,7 @@ function App() {
           >
             {/* Chess Logo */}
             <img
-              src="/chess-logo.jpeg"
+              src="/public/chess-logo.png"
               alt="Game Square Chess Logo"
               className="w-12 h-12 object-contain rounded-2xl"
             />
